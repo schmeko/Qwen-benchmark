@@ -1,0 +1,9 @@
+Ecris un module Python (bibliotheque standard uniquement) avec une fonction bilan(texte) qui analyse des depenses.
+Chaque ligne du texte a la forme date;categorie;montant.
+- Date : JJ/MM/AAAA ou AAAA-MM-JJ. Une date qui n'existe pas rend la ligne invalide.
+- Montant : virgule ou point pour les decimales, espaces possibles entre les milliers (y compris l'espace insecable), signe moins possible, symbole euro facultatif a la fin. Exemples : "1 234,56 €", "-12.5", "8". Tout le reste est invalide.
+- Categorie : ignore les majuscules et les espaces autour ; une categorie vide rend la ligne invalide.
+- Ignore les lignes vides et celles qui commencent par #.
+- Une ligne invalide ne doit jamais provoquer d'exception : elle est ignoree et son numero (a partir de 1, en comptant toutes les lignes du texte) est note.
+La fonction renvoie un dictionnaire a deux cles : "mois", un dictionnaire {"AAAA-MM": {categorie en minuscules: total}} avec des totaux exacts de type Decimal, et "erreurs", la liste des numeros de lignes invalides dans l'ordre.
+Donne uniquement le code complet, dans un seul bloc.

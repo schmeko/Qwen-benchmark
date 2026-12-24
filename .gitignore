@@ -1,0 +1,36 @@
+# Modèles (trop lourds, à télécharger soi-même)
+*.gguf
+*.safetensors
+*.bin
+
+# Secrets
+.env
+.env.*
+*.key
+*.pem
+*credentials*
+*secret*
+settings.json
+
+# Caches et dépendances
+__pycache__/
+*.pyc
+node_modules/
+
+# Fichiers temporaires, journaux et sauvegardes
+*.log
+*.tmp
+*.bak*
+controle_vu.txt
+verif_vu.json
+
+# Suivi personnel, jamais publié
+_local/
+PLAN.md
+
+# Une nouvelle série de tests écrit ses réponses ici : ne pas les mélanger avec resultats/
+/*.jsonl
+/plab/*
+!/plab/.gitkeep
+/opus_vide/*
+!/opus_vide/.gitkeep

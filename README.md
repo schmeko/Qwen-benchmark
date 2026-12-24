@@ -10,7 +10,7 @@
 
 ## But
 
-Savoir lequel de ces deux fichiers utiliser sur un PC avec une carte graphique de 8 Go, pour :
+Savoir lequel de ces deux fichiers utiliser sur un PC avec une carte graphique de 8 Go et 16 Go de RAM, pour :
 
 1. des questions difficiles de raisonnement ;
 2. de longues conversations, jusqu'à environ 240 000 tokens (un token est un petit morceau de mot).
@@ -54,7 +54,7 @@ Sept genres de questions : calcul suivi d'un message à l'autre, rappel, formule
 | Élément | Version |
 |---|---|
 | Processeur | AMD Ryzen 7 8700F |
-| Mémoire | 15,7 Go utilisables |
+| Mémoire (RAM) | 16 Go, dont 15,7 Go utilisables |
 | Carte graphique | NVIDIA GeForce RTX 5060, 8 Go, pilote 621.47 |
 | Système | Windows 11 Pro 10.0.26300 |
 | LM Studio | 0.4.30+2 |
@@ -202,6 +202,6 @@ Le repère Opus est facultatif. Il demande un compte Claude et consomme son quot
 
 ## Auteur et licence
 
-- Auteur : à compléter
-- Licence de ce projet : à compléter
+- Auteur : Schmeko
+- Licence de ce projet : MIT, voir `LICENSE`
 - Modèles : les deux fichiers indiquent la licence Apache 2.0

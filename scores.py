@@ -25,5 +25,6 @@ for m in models:
     a, b = pick(first, m), pick(second, m)
     print("|", " | ".join([m, pct(a), full(a), str(sum(r["fin"] == "length" for r in a)), pct(b), full(b), str(sum(r["fin"] in ("length", "maxPredictedTokensReached") for r in b)), "%.0f s" % (sum(r["s"] for r in a) / len(a))]), "|")
 for name, R in (("avant", first), ("après", second)):
-    print("\nPar catégorie, %s la deuxième chance :\n\n| Catégorie | Questions |" % name, " | ".join(models), "|\n|---|---|" + "---|" * len(models))
-    for c in CAT: print("| %s | %d x 3 |" % (c, len(CAT[c])), " | ".join("%s (%s)" % (pct(pick(R, m, c)), full(pick(R, m, c))) for m in models), "|")
+    qwen = [m for m in models if "Qwen" in m]  # les temps d'Opus, par Internet, ne sont pas comparables
+    print("\nPar catégorie, %s la deuxième chance :\n\n| Catégorie | Questions |" % name, " | ".join(models + ["Temps moyen, " + m for m in qwen]), "|\n|---|---|" + "---|" * len(models + qwen))
+    for c in CAT: print("| %s | %d x 3 |" % (c, len(CAT[c])), " | ".join(["%s (%s)" % (pct(pick(R, m, c)), full(pick(R, m, c))) for m in models] + ["%.0f s" % (sum(r["s"] for r in x) / len(x)) for m in qwen for x in [pick(R, m, c)]]), "|")

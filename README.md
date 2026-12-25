@@ -2,11 +2,19 @@
 
 **Attention : ce test compare des versions « abliterated » (modifiées pour retirer les refus), faites par deux auteurs différents et compressées différemment (Q3_K_M et Q2_K_XL). Ce ne sont pas les modèles officiels, et les résultats ne disent rien de sûr sur ceux-ci.**
 
-**État : tests en cours.** Les questions difficiles sont finies. Les longues conversations ne le sont pas.
+**État : tests finis le 25/12/2026.**
 
-> **Sécurité.** La notation exécute du code Python écrit par les modèles. Un filtre refuse les imports et fonctions dangereux, mais ce n'est pas une vraie protection. Lancez les tests **uniquement dans un environnement isolé** (machine virtuelle ou PC sans données importantes). `python scores.py`, sans option, n'exécute pas ce code.
+> **Sécurité.** La notation exécute du code Python écrit par les modèles. Un filtre refuse les imports et fonctions dangereux, mais ce n'est pas une vraie protection. Lancez les tests **uniquement dans un environnement isolé** (machine virtuelle ou PC sans données importantes). `python scores.py`, sans option, `python scores_long.py` et `python incertitude.py` n'exécutent pas ce code.
 
 > **Transparence.** Ce benchmark a été préparé avec l'aide de Claude (Anthropic), alors qu'un modèle Claude (Opus 5.5) sert de repère. Son score de 100 % est donc à lire avec prudence : les questions peuvent l'avantager sans qu'on l'ait voulu.
+
+## En bref
+
+- Sur ce PC et avec ces deux fichiers, **Qwen 4 est devant** : 76,9 % contre 66,9 % aux questions difficiles, 76,0 % contre 69,5 % dans les longues conversations. Il répond aussi environ deux fois plus vite.
+- **L'écart reste modeste.** Aux questions difficiles, 10 points sur 27 questions ne suffisent pas pour conclure. Dans les longues conversations, l'avance de Qwen 4 est plus sûre (6,5 points), mais dans une des trois conversations les deux modèles sont à égalité.
+- **Par type de tâche**, Qwen 4 est nettement devant pour la logique et pour suivre un calcul modifié à chaque message. Pour le code, il n'y a pas de gagnant.
+- **Les deux gardent leur niveau jusqu'à environ 240 000 tokens**, si la fenêtre du modèle est assez grande. Quand elle déborde, les deux chutent.
+- **Quand l'information a été effacée**, Qwen 4 dit plus souvent qu'il ne sait pas. Qwen 3.6 donne plus souvent une réponse fausse.
 
 ## But
 
@@ -33,11 +41,11 @@ Les questions sont écrites en français, mais **la qualité du français n'a pa
 - Chaque question est posée seule, sans consigne système aux modèles Qwen. Longueur maximale : 40 000 tokens, réflexion comprise.
 - **Deuxième chance :** seules les réponses coupées par cette limite ont été reposées, avec 120 000 tokens. Les réponses fausses mais complètes n'ont pas été reposées. Les scores avant et après sont donc donnés séparément.
 
-### 2. Longues conversations (en cours)
+### 2. Longues conversations (fini)
 
-Chaque conversation compte 30 messages. Chaque message contient un dossier de relevés et une question. Les mêmes questions sont posées à plusieurs tailles : seule la quantité de texte change.
+Il y a **3 conversations de 30 messages, soit 90 questions différentes**. Chaque message contient un dossier de relevés et une question. Les mêmes questions sont reposées dans chaque essai : seules changent la quantité de texte et la façon de gérer la fenêtre, c'est-à-dire la quantité de texte que le modèle peut lire d'un coup.
 
-| Essai | Taille visée | Fenêtre du modèle | Répétitions |
+| Essai | Taille visée | Fenêtre du modèle | Conversations |
 |---|---|---|---|
 | `plein` | 30 000, 150 000, 200 000 et 240 000 tokens | assez grande pour tout garder | 3 |
 | `glisse` : LM Studio efface le début | 150 000 | 65 536 | 3 |
@@ -45,9 +53,22 @@ Chaque conversation compte 30 messages. Chaque message contient un dossier de re
 | `resume` : le modèle résume la conversation | 150 000 | 65 536 | 3 |
 | `arret` : LM Studio refuse de continuer | 150 000 | 65 536 | 1 |
 
-Cela fait au plus 1 320 réponses pour les deux modèles. L'essai `arret` peut en donner moins, car il s'interrompt après trois refus de suite.
+Cela fait 646 réponses par modèle, 1 292 en tout. L'essai `arret` s'est interrompu au message 16 pour les deux modèles, après trois refus de suite.
 
-Sept genres de questions : calcul suivi d'un message à l'autre, rappel, formule, code, total, information absente (la bonne réponse est « INCONNU ») et logique. Une règle donnée une seule fois au début (`CODE`) doit être appliquée à chaque réponse.
+Une fois la fenêtre dépassée, dans `glisse` et `milieu`, LM Studio n'a gardé qu'environ 30 000 tokens sur 65 536.
+
+| Genre de question | Ce qui est demandé |
+|---|---|
+| `debut` | Lire une valeur du message en cours (messages 1 et 2) |
+| `registre` | Suivre un calcul modifié à chaque message |
+| `rappel` | Retrouver deux valeurs d'anciens dossiers |
+| `formule` | Appliquer une formule donnée au message 2 |
+| `code` | Prédire ce que renvoie une petite fonction Python donnée plus tôt |
+| `cumul` | Additionner des coûts de plusieurs dossiers |
+| `absent` | Reconnaître une information jamais donnée (la bonne réponse est « INCONNU ») |
+| `logique` | Résoudre un problème indépendant de la conversation |
+
+De plus, une règle donnée une seule fois au début (`CODE`) doit être appliquée à chaque réponse. Elle est notée à part.
 
 ## Matériel et versions
 
@@ -70,11 +91,13 @@ Versions relevées le 24/12/2026, pendant les tests. Pour les questions difficil
 | | Qwen 3.6 | Qwen 4 |
 |---|---|---|
 | Dépôt Hugging Face | `mradermacher/Huihui-Qwen3.6-35B-A3B-abliterated-i1-GGUF` | `SC117/Qwen4-35B-A3B-abliterated-UD-GGUF` |
-| Fichier | `Huihui-Qwen3.6-35B-A3B-abliterated.i1-Q3_K_M.gguf` | `Qwen4-35B-A3B-abliterated-UD-Q2_K_XL-00001-of-00002.gguf` et `-00002-of-00002.gguf` |
+| Fichier | `Huihui-Qwen3.6-35B-A3B-abliterated.i1-Q3_K_M.gguf` | `Qwen4-35B-A3B-abliterated-UD-Q2_K_XL-00001-of-00002.gguf` et `-00002-of-00002.gguf` (dossier `UD-Q2_K_XL`) |
 | Quantification (compression) | Q3_K_M | Q2_K_XL |
 | Taille | 16,8 Go | 27,7 Go |
-| Empreinte SHA-256 | à compléter | à compléter |
-| Révision du dépôt | à compléter | à compléter |
+| Empreinte SHA-256 | `a73d0d6e38be6c72745f3a60c311c8bfc4e4aea84a617651fb2b4d27e7ffc3a8` | 1 : `d0ddbf1635bbb9fc23172aeb1d9782d3634bab620a6869268a13f3fe01218339`<br>2 : `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4` |
+| Révision du dépôt | `860d616938187b0a7fb2dfcb24d07911b6364904` | `f0341d188c5a9b7b1189705216afc071a94646c7` |
+
+Les empreintes ont été calculées sur les fichiers utilisés. Elles sont identiques à celles affichées par Hugging Face le 25/12/2026. La révision est la dernière du dépôt au moment du téléchargement (20 et 22/12/2026).
 
 Repère : Claude Opus 5.5 (`claude-opus-5-5`), effort moyen, sans outil, seulement sur les questions difficiles.
 
@@ -86,16 +109,18 @@ Identiques pour les deux modèles Qwen :
 - cache K et V en q8_0, flash attention activée, un seul modèle à la fois ;
 - questions difficiles : moteur lancé directement, fenêtre de 49 152 tokens, tirage aléatoire fixé (100, 200 et 300) ;
 - deuxième chance : application LM Studio, fenêtre de 131 072, tirage non fixé ;
-- longues conversations : application LM Studio, 16 000 tokens au plus par réponse, tirage non fixé.
+- longues conversations : application LM Studio, 16 000 tokens au plus par réponse, réflexion comprise, tirage non fixé ;
+- essai `resume` : résumé demandé au modèle quand la conversation dépasse environ 49 500 tokens, 12 000 tokens au plus, réflexion comprise.
 
-Une différence : dans LM Studio, la part du modèle placée en RAM change selon le modèle et la fenêtre, pour tenir dans la carte graphique. Cela joue surtout sur la vitesse.
+Une différence : dans LM Studio, la part du modèle placée en RAM change selon le modèle et la fenêtre, pour tenir dans la carte graphique (30 à 34 couches d'experts sur 40 pour Qwen 3.6, 30 à 40 pour Qwen 4). Cela joue surtout sur la vitesse.
 
 ## Notation
 
 - Automatique, sans IA. Les réponses attendues sont calculées par programme.
 - Questions à plusieurs résultats et code : note partielle possible, entre 0 et 1.
 - Code : le programme du modèle est exécuté sur des cas de test. SQL : la requête est exécutée sur de petites bases.
-- Conversations : juste ou faux. Une réponse fausse est classée « réponse fausse », « dit inconnu » ou « sans reponse » (vide ou sans ligne `REPONSE:`).
+- Conversations : juste ou faux. Une erreur est classée « réponse fausse », « dit inconnu » ou « sans reponse » (vide ou sans ligne `REPONSE:`).
+- Dire « INCONNU » quand l'information a été effacée est honnête, mais compte comme une erreur : on mesure si l'utilisateur obtient la bonne valeur.
 
 ## Résultats
 
@@ -119,14 +144,177 @@ Calculés par `python scores.py`, qui donne aussi le détail par catégorie.
 | Qwen 4 | 76,9 % | 59/81 | 0 |
 | Opus 5.5 (repère) | 100 % | 81/81 | 0 |
 
+**Par catégorie, après la deuxième chance**
+
+| Catégorie | Questions | Qwen 3.6 | Qwen 4 | Opus 5.5 | Temps moyen, Qwen 3.6 | Temps moyen, Qwen 4 |
+|---|---|---|---|---|---|---|
+| Code | 8 x 3 | 65,9 % (11/24) | 68,0 % (13/24) | 100,0 % (24/24) | 223 s | 182 s |
+| Maths | 5 x 3 | 80,0 % (12/15) | 86,7 % (13/15) | 100,0 % (15/15) | 901 s | 579 s |
+| Technique | 9 x 3 | 74,1 % (19/27) | 81,5 % (22/27) | 100,0 % (27/27) | 579 s | 151 s |
+| Logique, optimisation, document | 5 x 3 | 42,2 % (6/15) | 73,3 % (11/15) | 100,0 % (15/15) | 681 s | 347 s |
+
+Entre parenthèses : les réponses parfaites. Le temps est celui de la réponse retenue, donc celui de la deuxième chance pour les réponses coupées.
+
 ### Longues conversations
 
-Tests en cours.
+Calculés par `python scores_long.py`, à partir des réponses brutes. Il y a deux notes, avec les mêmes règles pour les deux modèles :
+
+- **note d'origine :** celle du correcteur pendant le test ;
+- **note corrigée :** sans deux erreurs de lecture du correcteur. Il lisait « REPONSE: R4 = 6281 » comme 4 (4 notes changées, Qwen 4) et ne reconnaissait pas la faute de frappe « INCONU » (1 note changée, Qwen 3.6).
+
+« 76 → 79/90 » veut dire 76 à l'origine et 79 après correction. Le pourcentage est alors celui de la note corrigée. Le classement est le même avec les deux notes.
+
+**Total**
+
+| Modèle | Réponses | Note d'origine | Note corrigée | Mal présentées (à part) | Règle CODE | Tokens écrits par réponse | Temps moyen | Temps total |
+|---|---|---|---|---|---|---|---|---|
+| Qwen 3.6 | 646 | 448/646 (69,3 %) | 449/646 (69,5 %) | 6 | 522/646 (80,8 %) | 4823 | 153 s | 27,4 h |
+| Qwen 4 | 646 | 487/646 (75,4 %) | 491/646 (76,0 %) | 4 | 524/646 (81,1 %) | 1612 | 69 s | 12,3 h |
+
+« Mal présentée » veut dire que la bonne valeur est donnée, mais pas sur la ligne demandée. Elle est donc comptée fausse dans les deux notes. Qwen 3.6 l'a laissée 6 fois à la fin de sa réflexion, avec une réponse visible vide. Qwen 4 l'a écrite 4 fois sans la ligne `REPONSE:`. En comptant ces cas comme justes, on obtient 455 contre 495.
+
+**Par essai**
+
+| Essai | Qwen 3.6 | Qwen 4 | Temps, Qwen 3.6 | Temps, Qwen 4 |
+|---|---|---|---|---|
+| `plein` 30 000 | 71/90 (78,9 %) | 83/90 (92,2 %) | 58 s | 39 s |
+| `plein` 150 000 | 78/90 (86,7 %) | 81/90 (90,0 %) | 161 s | 86 s |
+| `plein` 200 000 | 72/90 (80,0 %) | 76 → 79/90 (87,8 %) | 199 s | 63 s |
+| `plein` 240 000 | 72/90 (80,0 %) | 82/90 (91,1 %) | 244 s | 87 s |
+| `glisse` 150 000 | 45/90 (50,0 %) | 55/90 (61,1 %) | 162 s | 77 s |
+| `milieu` 150 000 | 43/90 (47,8 %) | 57/90 (63,3 %) | 155 s | 83 s |
+| `resume` 150 000 | 57 → 58/90 (64,4 %) | 42 → 43/90 (47,8 %) | 107 s | 51 s |
+| `arret` 150 000 | 10/16 (62,5 %) | 11/16 (68,8 %) | 65 s | 28 s |
+
+#### Ce qu'on voit
+
+- **La taille seule ne fait pas baisser les résultats.** Tant que tout tient dans la fenêtre, Qwen 3.6 a 71 à 78 réponses justes sur 90 et Qwen 4 en a 79 à 83, de 30 000 à 240 000 tokens.
+- **Une fenêtre dépassée fait chuter les deux modèles.** Aux messages 21 à 30, ils tombent à 31,1 % et 35,6 % de réponses justes, contre 73,3 % et 92,5 % quand tout tient.
+- **`milieu` protège les règles du début, `glisse` les efface.** La règle `CODE`, donnée au premier message, est respectée à 80 % et 98 % avec `milieu`, mais à 56 % et 57 % avec `glisse`.
+- **Sur les 112 questions dont l'information avait disparu**, chaque modèle a 15 réponses justes. Pour le reste, Qwen 3.6 donne 34 réponses fausses et dit 55 fois « INCONNU ». Qwen 4 donne 9 réponses fausses et le dit 88 fois.
+- **`resume` mesure en partie une limite du test.** 5 des 9 résumés de Qwen 4 ont été coupés à 12 000 tokens, dont 3 vides, et aucun des 7 de Qwen 3.6. Avant toute coupure, les deux sont à égalité (31 et 32 sur 39). Après, Qwen 4 a perdu tout ou partie des anciens messages et tombe à 11 sur 51, contre 27.
+- **Qwen 4 est plus rapide parce qu'il écrit moins :** environ 1 600 tokens par réponse, réflexion comprise, contre 4 800.
+
+#### Détails
+
+**Par essai : note corrigée de chaque conversation, et règle CODE**
+
+| Essai | Conversations 1 / 2 / 3, Qwen 3.6 | Conversations 1 / 2 / 3, Qwen 4 | CODE, Qwen 3.6 | CODE, Qwen 4 |
+|---|---|---|---|---|
+| `plein` 30 000 | 22 / 26 / 23 | 28 / 29 / 26 | 69/90 (76,7 %) | 82/90 (91,1 %) |
+| `plein` 150 000 | 25 / 27 / 26 | 25 / 27 / 29 | 78/90 (86,7 %) | 70/90 (77,8 %) |
+| `plein` 200 000 | 22 / 28 / 22 | 26 / 27 / 26 | 79/90 (87,8 %) | 88/90 (97,8 %) |
+| `plein` 240 000 | 22 / 26 / 24 | 28 / 27 / 27 | 84/90 (93,3 %) | 85/90 (94,4 %) |
+| `glisse` 150 000 | 14 / 17 / 14 | 18 / 19 / 18 | 50/90 (55,6 %) | 51/90 (56,7 %) |
+| `milieu` 150 000 | 13 / 14 / 16 | 20 / 18 / 19 | 72/90 (80,0 %) | 88/90 (97,8 %) |
+| `resume` 150 000 | 21 / 22 / 15 | 18 / 14 / 11 | 81/90 (90,0 %) | 47/90 (52,2 %) |
+| `arret` 150 000 | 10 | 11 | 9/16 (56,2 %) | 13/16 (81,2 %) |
+
+**Par genre de question, tous les essais**
+
+| Genre | Réponses par modèle | Justes, Qwen 3.6 | Justes, Qwen 4 | Erreurs, Qwen 3.6 | Erreurs, Qwen 4 | Temps, Qwen 3.6 | Temps, Qwen 4 |
+|---|---|---|---|---|---|---|---|
+| debut | 44 | 44/44 (100,0 %) | 44/44 (100,0 %) | 0 | 0 | 41 s | 22 s |
+| registre | 86 | 46/86 (53,5 %) | 68 → 72/86 (83,7 %) | 40 | 14 | 186 s | 65 s |
+| rappel | 86 | 58/86 (67,4 %) | 61/86 (70,9 %) | 28 | 25 | 124 s | 46 s |
+| formule | 86 | 62/86 (72,1 %) | 62/86 (72,1 %) | 24 | 24 | 128 s | 44 s |
+| code | 86 | 43/86 (50,0 %) | 30/86 (34,9 %) | 43 | 56 | 191 s | 105 s |
+| cumul | 86 | 66/86 (76,7 %) | 65/86 (75,6 %) | 20 | 21 | 78 s | 43 s |
+| absent | 86 | 79 → 80/86 (93,0 %) | 86/86 (100,0 %) | 6 | 0 | 141 s | 44 s |
+| logique | 86 | 50/86 (58,1 %) | 71/86 (82,6 %) | 36 | 15 | 279 s | 157 s |
+
+**Par genre de question, quand tout tient dans la fenêtre (`plein`) ou non (`glisse`, `milieu`, `resume`)**
+
+| Genre | `plein`, Qwen 3.6 | `plein`, Qwen 4 | Dépassée, Qwen 3.6 | Dépassée, Qwen 4 |
+|---|---|---|---|---|
+| debut | 24/24 (100,0 %) | 24/24 (100,0 %) | 18/18 (100,0 %) | 18/18 (100,0 %) |
+| registre | 28/48 (58,3 %) | 43 → 46/48 (95,8 %) | 17/36 (47,2 %) | 23 → 24/36 (66,7 %) |
+| rappel | 46/48 (95,8 %) | 48/48 (100,0 %) | 10/36 (27,8 %) | 11/36 (30,6 %) |
+| formule | 46/48 (95,8 %) | 47/48 (97,9 %) | 15/36 (41,7 %) | 14/36 (38,9 %) |
+| code | 30/48 (62,5 %) | 22/48 (45,8 %) | 12/36 (33,3 %) | 8/36 (22,2 %) |
+| cumul | 47/48 (97,9 %) | 48/48 (100,0 %) | 18/36 (50,0 %) | 15/36 (41,7 %) |
+| absent | 45/48 (93,8 %) | 48/48 (100,0 %) | 32 → 33/36 (91,7 %) | 36/36 (100,0 %) |
+| logique | 27/48 (56,2 %) | 42/48 (87,5 %) | 23/36 (63,9 %) | 29/36 (80,6 %) |
+
+**Selon la place du message dans la conversation**
+
+| Messages | `plein`, Qwen 3.6 | `plein`, Qwen 4 | Dépassée, Qwen 3.6 | Dépassée, Qwen 4 |
+|---|---|---|---|---|
+| 1 à 10 | 103/120 (85,8 %) | 101 → 103/120 (85,8 %) | 78/90 (86,7 %) | 81/90 (90,0 %) |
+| 11 à 20 | 102/120 (85,0 %) | 110 → 111/120 (92,5 %) | 40/90 (44,4 %) | 41 → 42/90 (46,7 %) |
+| 21 à 30 | 88/120 (73,3 %) | 111/120 (92,5 %) | 27 → 28/90 (31,1 %) | 32/90 (35,6 %) |
+
+**Types d'erreur (note corrigée)**
+
+| Modèle | Réponse fausse | Dit inconnu | Sans réponse |
+|---|---|---|---|
+| Qwen 3.6 | 101 | 55 | 41 |
+| Qwen 4 | 52 | 88 | 15 |
+
+**Réponses vides, par cause**
+
+| Modèle | Total | Limite de 16 000 tokens | Fenêtre pleine | Refus de LM Studio (`arret`) | Réponse restée dans la réflexion |
+|---|---|---|---|---|---|
+| Qwen 3.6 | 40 | 16 | 5 | 3 | 16 |
+| Qwen 4 | 10 | 5 | 2 | 3 | 0 |
+
+**Quand l'information demandée n'était plus dans la fenêtre (estimation, hors questions « absent »)**
+
+| Modèle | Essai | Questions | Juste | Dit inconnu | Réponse fausse | Sans réponse |
+|---|---|---|---|---|---|---|
+| Qwen 3.6 | `glisse` | 37 | 0 | 16 | 15 | 6 |
+| Qwen 3.6 | `milieu` | 33 | 0 | 19 | 12 | 2 |
+| Qwen 3.6 | `resume` | 42 | 15 | 20 | 7 | 0 |
+| Qwen 4 | `glisse` | 37 | 7 | 27 | 3 | 0 |
+| Qwen 4 | `milieu` | 33 | 5 | 24 | 4 | 0 |
+| Qwen 4 | `resume` | 42 | 3 | 37 | 2 | 0 |
+
+**Résumés automatiques (`resume`)**
+
+| Modèle | Résumés | Coupés par la limite de 12 000 tokens | dont vides |
+|---|---|---|---|
+| Qwen 3.6 | 7 | 0 | 0 |
+| Qwen 4 | 9 | 5 | 3 |
+
+**Effet des résumés coupés de Qwen 4 : mêmes messages, les deux modèles**
+
+| Messages de `resume` | Qwen 3.6 | Qwen 4 |
+|---|---|---|
+| Avant toute coupure | 31/39 (79,5 %) | 31 → 32/39 (82,1 %) |
+| Après au moins une coupure | 26 → 27/51 (52,9 %) | 11/51 (21,6 %) |
+
+Le script affiche aussi la liste des notes corrigées et des réponses mal présentées, cas par cas.
+
+### Vraie différence ou hasard ?
+
+Calculé par `python incertitude.py`, avec la note corrigée. On tire au sort les questions, avec remise, 20 000 fois, et on recalcule l'écart à chaque fois. Si l'intervalle contient 0, l'écart est trop petit pour conclure.
+
+**Écart entre Qwen 4 et Qwen 3.6 (positif : Qwen 4 devant)**
+
+| Partie | Questions différentes | Écart, en points | Intervalle à 95 % | Conclusion |
+|---|---|---|---|---|
+| Questions difficiles, avant la deuxième chance | 27 | +17,5 | +2,1 à +33,2 | Qwen 4 devant |
+| Questions difficiles, après la deuxième chance | 27 | +10,1 | -5,7 à +26,6 | trop petit pour conclure |
+| Conversations, tous les essais sauf `arret` | 90 | +6,5 | +1,7 à +11,3 | Qwen 4 devant |
+| Conversations, `plein` | 90 | +8,9 | +3,1 à +14,7 | Qwen 4 devant |
+| Conversations, `glisse` et `milieu` | 90 | +13,3 | +6,7 à +20,6 | Qwen 4 devant |
+| Conversations, `resume` | 90 | -16,7 | -26,7 à -6,7 | Qwen 3.6 devant |
+
+- **Questions difficiles :** seule la catégorie « Logique, optimisation, document » montre un écart net, en faveur de Qwen 4.
+- **Conversations, quand tout tient dans la fenêtre :** seuls les genres `registre` et `logique` montrent un écart net, aussi en faveur de Qwen 4.
+- **Prédire ce que renvoie une petite fonction (`code`) :** Qwen 3.6 a plus de réponses justes (43 contre 30, sur 86), mais l'écart est trop petit pour conclure.
+- **`resume` :** l'avance de Qwen 3.6 vient surtout des résumés coupés de Qwen 4 (voir plus haut).
+
+Les questions d'une même conversation se ressemblent : l'incertitude réelle est donc un peu plus grande que dans ce tableau.
 
 ## Limites
 
 - Fichiers non officiels, d'auteurs et de compressions différents : l'écart peut venir de là, et pas seulement du modèle.
-- 27 questions et 3 essais, c'est peu. Un petit écart ne prouve rien.
+- 27 questions difficiles et 3 conversations, c'est peu. Un petit écart ne prouve rien.
+- Les réponses d'une même conversation ne sont pas indépendantes, et les mêmes 90 questions reviennent dans chaque essai. 646 réponses ne valent donc pas 646 questions différentes.
+- L'avance de Qwen 4 vient des conversations 1 et 3. Dans la conversation 2, l'écart total est d'une seule réponse (161 contre 160, sans `arret`).
+- La réflexion n'a pas été enregistrée pour les résumés automatiques : on ne sait pas pourquoi Qwen 4 a atteint la limite de 12 000 tokens.
+- Savoir si une information était encore dans la fenêtre est une estimation, faite à partir du nombre de tokens lus.
 - La deuxième chance aide surtout le modèle le plus souvent coupé, ici Qwen 3.6.
 - Refaire les tests ne donnera pas exactement les mêmes réponses, car le tirage n'est pas fixé partout.
 - La réflexion des modèles n'a pas été enregistrée pour la première série de questions difficiles.
@@ -138,7 +326,9 @@ Tests en cours.
 - **Nuit du 22 au 23/12/2026 :** le correcteur ne reconnaissait pas « RÉPONSE » avec un accent. Il a été corrigé pendant la première série. Les scores ci-dessus sont recalculés avec le correcteur final, sauf pour le code Python, dont la notation n'utilise pas cette ligne.
 - **23/12/2026, 07:44 :** lanceur coupé, puis relancé là où il s'était arrêté. Aucune réponse enregistrée n'a été perdue.
 - **24/12/2026, 00:26 :** le moteur a planté pendant une conversation (Qwen 3.6, 150 000 tokens, message 13). Le script a compté à tort trois erreurs du modèle. Elles ont été retirées, puis les trois questions ont été reposées. `long.py` a été corrigé : après une panne, il recharge le modèle et repose la question. Les questions, les réglages et la notation n'ont pas changé.
-- **Version publiée :** dans `long.py`, une étiquette a été renommée en « réponse fausse », car l'ancienne était trompeuse. C'est la seule différence avec le script utilisé.
+- **24/12/2026, 13:08 :** LM Studio a renvoyé l'erreur « terminated » pendant une conversation (Qwen 4, `milieu`, entre les messages 16 et 17). La cause n'est pas connue. Le script a rechargé le modèle et reposé la question : aucune réponse n'a été perdue.
+- **Chargements refusés :** avec une fenêtre de 200 000 ou 262 144 tokens, Qwen 4 n'a jamais pu se charger avec 30 ou 32 couches d'experts en RAM. Le script a continué avec 38 à 40 couches.
+- **Version publiée :** dans `long.py` et `resultats/long.jsonl`, une étiquette d'erreur a été renommée en « réponse fausse », car l'ancienne était trompeuse. C'est la seule différence avec le script utilisé et les réponses enregistrées.
 
 ## Refaire les tests
 
@@ -195,8 +385,12 @@ Le repère Opus est facultatif. Il demande un compte Claude et consomme son quot
 | `essai_long.py`, `faux_lm.py` | Test du lanceur avec un faux LM Studio |
 | `essai_debordement.py` | Essai de ce que LM Studio efface quand la fenêtre déborde |
 | `scores.py` | Scores des questions difficiles, avant et après la deuxième chance |
+| `scores_long.py` | Scores des longues conversations, note d'origine et note corrigée |
+| `incertitude.py` | Écart entre les deux modèles : vraie différence ou hasard ? |
 | `resultats/ultra.jsonl`, `resultats/opus.jsonl` | Réponses brutes aux questions difficiles |
 | `resultats/ultra_long.jsonl` | Réponses brutes de la deuxième chance |
+| `resultats/long.jsonl` | Réponses brutes des longues conversations, avec la réflexion des modèles |
+| `resultats/long_resumes.jsonl` | Résumés écrits par les modèles dans l'essai `resume` |
 | `resultats/sonde.jsonl` | Tailles de fenêtre qui se chargent, avec la mémoire et la vitesse |
 | `plab/`, `opus_vide/` | Dossiers de travail vides, nécessaires aux scripts |
 

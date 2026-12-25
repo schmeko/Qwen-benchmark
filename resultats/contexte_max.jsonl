@@ -1,0 +1,26 @@
+{"ctx":65536,"avant":[7422,10646],"charge_s":23.326,"ctx_reel":65536,"part":0.81,"lot":1024,"tps":[27.9,31.7],"libre":[797,455],"cmd":"cuda12-avx2-2.90.0 --ctx-size 65536 --n-cpu-moe 34 --ubatch-size 1024"}
+{"ctx":131072,"avant":[7422,11148],"charge_s":60.248,"ctx_reel":131072,"part":0.81,"lot":1024,"tps":[15.9,17.2],"libre":[151,996],"cmd":"cuda12-avx2-2.90.0 --ctx-size 131072 --n-cpu-moe 34 --ubatch-size 1024"}
+{"ctx":163840,"avant":[7422,11485],"charge_s":22.156,"ctx_reel":163840,"part":0.81,"lot":1024,"tps":[16,17.5],"libre":[192,363],"cmd":"cuda12-avx2-2.90.0 --ctx-size 163840 --n-cpu-moe 34 --ubatch-size 1024"}
+{"ctx":196608,"avant":[7425,11633],"erreur":"Engine protocol runtime llama-server for TlZE6bOpXCGxze5iiJ7Uecds exited before becoming healthy. exitCode=3221226505, signal=null "}
+{"ctx":229376,"avant":[7536,12511],"erreur":"Engine protocol runtime llama-server for 9dV9ZMTcQFilNdLRR9yxQH25 exited before becoming healthy. exitCode=3221226505, signal=null "}
+{"ctx":262144,"avant":[7441,12542],"erreur":"Failed to load model. \n\n\n   (X) CAUSE  \n\nFailed to initialize the context: failed to allocate compute pp buffers"}
+{"ctx":262144,"avant":[7441,12384],"charge_s":21.331,"ctx_reel":262144,"part":0.8571428571428571,"lot":1024,"tps":[15,16.5],"libre":[82,1415],"cmd":"cuda12-avx2-2.90.0 --ctx-size 262144 --n-cpu-moe 36 --ubatch-size 1024"}
+{"ctx":262144,"avant":[7441,12608],"charge_s":23.612,"ctx_reel":262144,"part":0.9047619047619048,"lot":1024,"tps":[27,33.6],"libre":[132,1300],"cmd":"cuda12-avx2-2.90.0 --ctx-size 262144 --n-cpu-moe 38 --ubatch-size 1024"}
+{"ctx":262144,"avant":[7441,12632],"charge_s":20.702,"ctx_reel":262144,"part":0.9523809523809523,"lot":1024,"tps":[14.6,15.7],"libre":[124,294],"cmd":"cuda12-avx2-2.90.0 --ctx-size 262144 --n-cpu-moe 40 --ubatch-size 1024"}
+{"ctx":262144,"avant":[7441,12385],"charge_s":19.869,"ctx_reel":262144,"part":1,"lot":1024,"tps":[14.6,16.3],"libre":[128,334],"cmd":"cuda12-avx2-2.90.0 --ctx-size 262144 --n-cpu-moe 52 --ubatch-size 1024"}
+{"ctx":98304,"avant":[7441,11796],"charge_s":18.236,"ctx_reel":98304,"part":0.81,"lot":1024,"tps":[33.1,35.6],"libre":[276,1947],"cmd":"cuda12-avx2-2.90.0 --ctx-size 98304 --n-cpu-moe 34 --ubatch-size 1024"}
+{"ctx":180224,"avant":[7441,12125],"erreur":"Engine protocol runtime llama-server for hwJIIwIapJiuvbxUleA3TQ5v exited before becoming healthy. exitCode=3221226505, signal=null "}
+{"ctx":172032,"avant":[7433,12741],"erreur":"Engine protocol runtime llama-server for HH8MY0S/Fr+yjcBl0mwS0OZE exited before becoming healthy. exitCode=3221226505, signal=null "}
+{"ctx":262144,"avant":[7433,12752],"charge_s":25.294,"ctx_reel":262144,"part":0.9047619047619048,"lot":1024,"tps":[26.8,33],"libre":[156,292],"cmd":"cuda12-avx2-2.90.0 --ctx-size 262144 --n-cpu-moe 38 --ubatch-size 1024"}
+{"ctx":262144,"avant":[7433,12490],"charge_s":21.795,"ctx_reel":262144,"part":0.9047619047619048,"lot":512,"tps":[14.9,17],"libre":[158,955],"cmd":"cuda12-avx2-2.90.0 --ctx-size 262144 --n-cpu-moe 38 --ubatch-size 512"}
+{"ctx":262144,"avant":[7433,12497],"charge_s":20.136,"ctx_reel":262144,"part":0.9523809523809523,"lot":512,"tps":[25.8,31.9],"libre":[150,2193],"cmd":"cuda12-avx2-2.90.0 --ctx-size 262144 --n-cpu-moe 40 --ubatch-size 512"}
+{"ctx":262144,"avant":[7433,12480],"charge_s":21.944,"ctx_reel":262144,"part":1,"lot":512,"tps":[25.3,26.9],"libre":[150,951],"cmd":"cuda12-avx2-2.90.0 --ctx-size 262144 --n-cpu-moe 52 --ubatch-size 512"}
+{"ctx":262144,"avant":[7433,12514],"charge_s":28.252,"ctx_reel":262144,"part":0.8809523809523809,"lot":512,"tps":[13.5,16.1],"libre":[100,195],"cmd":"cuda12-avx2-2.90.0 --ctx-size 262144 --n-cpu-moe 37 --ubatch-size 512"}
+{"ctx":262144,"avant":[7433,11057],"charge_s":37.33,"ctx_reel":262144,"part":0.9047619047619048,"lot":1024,"tps":[12.3,21.2],"libre":[110,353],"cmd":"cuda12-avx2-2.90.0 --ctx-size 262144 --n-cpu-moe 38 --ubatch-size 1024"}
+{"ctx":262144,"avant":[7433,9707],"charge_s":26.256,"ctx_reel":262144,"part":0.9047619047619048,"lot":512,"tps":[14,16.3],"libre":[112,314],"cmd":"cuda12-avx2-2.90.0 --ctx-size 262144 --n-cpu-moe 38 --ubatch-size 512"}
+{"ctx":262144,"n":38,"ub":1024,"s":358.745,"lu":234959,"attente_s":346.54483600000003,"ecrit":313,"tps":26.089720374223592,"fin":"eosFound","justes":"3/3","libre":[64,55]}
+{"ctx":262144,"n":40,"ub":512,"s":535.994,"lu":234959,"attente_s":523.703566,"ecrit":303,"tps":24.994527274450252,"fin":"eosFound","justes":"3/3","libre":[128,63]}
+{"ctx":131072,"avant":[7433,11721],"charge_s":19.239,"ctx_reel":131072,"part":0.8571428571428571,"lot":1024,"tps":[15.9,28.7],"libre":[462,422],"cmd":"cuda12-avx2-2.90.0 --ctx-size 131072 --n-cpu-moe 36 --ubatch-size 1024"}
+{"ctx":200000,"avant":[7433,12062],"charge_s":20.429,"ctx_reel":200192,"part":0.8809523809523809,"lot":1024,"tps":[14.9,16.9],"libre":[92,315],"cmd":"cuda12-avx2-2.90.0 --ctx-size 200000 --n-cpu-moe 37 --ubatch-size 1024"}
+{"ctx":200000,"avant":[7433,12001],"charge_s":45.488,"ctx_reel":200192,"part":0.9047619047619048,"lot":1024,"tps":[27.6,32.8],"libre":[115,2626],"cmd":"cuda12-avx2-2.90.0 --ctx-size 200000 --n-cpu-moe 38 --ubatch-size 1024"}
+{"ctx":131072,"avant":[7456,12395],"charge_s":18.43,"ctx_reel":131072,"part":0.8571428571428571,"lot":1024,"tps":[31.6,34.1],"libre":[485,3939],"cmd":"cuda12-avx2-2.90.0 --ctx-size 131072 --n-cpu-moe 36 --ubatch-size 1024"}

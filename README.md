@@ -335,6 +335,43 @@ Mesures faites le 25/12/2026, après les tests, avec le moteur seul : 3 question
 - **Lecture par petits lots :** les textes étaient lus par lots de 512 tokens, la valeur par défaut. Avec des lots de 1 024, la lecture va environ 1,6 fois plus vite : de 596-617 à 981-989 tokens/s pour Qwen 4 (33 couches), et de 690 à 1 099-1 103 pour Qwen 3.6 (26 couches, fenêtre de 26 000). La vitesse d'écriture ne change presque pas.
 - **Protection de chargement de LM Studio (version 0.4.30+2) :** en mode « high », elle refuse Qwen 4, car elle estime qu'il faut 29,6 Gio avec une fenêtre de 65 536. Pourtant, avec une limite plus haute, le modèle s'est chargé en 18 secondes : 6,2 Gio occupés sur la carte graphique et 1,4 Go de RAM encore libre (mesuré le 22/12/2026). Cause probable, non prouvée : elle compte la grande table du modèle, que le réglage `lazyMode` laisse sur le SSD.
 
+## Fenêtre maximale de Qwen 4 sur ce PC
+
+Mesures faites le 25/12/2026 au soir, après les tests, dans l'application LM Studio avec le moteur **2.90.0**. Les tests ont été faits avec le moteur 2.89.0 : ces vitesses ne sont donc pas comparables à celles des autres parties.
+
+Le modèle était chargé avec sa partie qui lit les images. Après chaque chargement, la même demande courte est posée deux fois (150 tokens écrits au plus). Il y a **un seul essai par réglage, sauf mention contraire** : ce sont des ordres de grandeur.
+
+| Fenêtre | Couches en RAM | Lots de lecture | Tokens/s, 1re puis 2e réponse | Libre sur la carte graphique |
+|---|---|---|---|---|
+| 65 536 | 34 | 1 024 | 27,9 puis 31,7 | 797 Mio |
+| 98 304 | 34 | 1 024 | 33,1 puis 35,6 | 276 Mio |
+| 131 072 | 34 | 1 024 | 15,9 puis 17,2 | 151 Mio |
+| 131 072 (2 essais) | 36 | 1 024 | 15,9 puis 28,7 ; 31,6 puis 34,1 | 462 et 485 Mio |
+| 163 840 | 34 | 1 024 | 16,0 puis 17,5 | 192 Mio |
+| 172 032, 180 224, 196 608, 229 376 et 262 144 | 34 | 1 024 | ne se charge pas | |
+| 200 000 | 37 | 1 024 | 14,9 puis 16,9 | 92 Mio |
+| 200 000 | 38 | 1 024 | 27,6 puis 32,8 | 115 Mio |
+| 262 144 | 36 | 1 024 | 15,0 puis 16,5 | 82 Mio |
+| 262 144 (3 essais) | 38 | 1 024 | 27,0 puis 33,6 ; 26,8 puis 33,0 ; 12,3 puis 21,2 | 132, 156 et 110 Mio |
+| 262 144 | 40 | 1 024 | 14,6 puis 15,7 | 124 Mio |
+| 262 144 | toutes | 1 024 | 14,6 puis 16,3 | 128 Mio |
+| 262 144 | 37 | 512 | 13,5 puis 16,1 | 100 Mio |
+| 262 144 (2 essais) | 38 | 512 | 14,9 puis 17,0 ; 14,0 puis 16,3 | 158 et 112 Mio |
+| 262 144 | 40 | 512 | 25,8 puis 31,9 | 150 Mio |
+| 262 144 | toutes | 512 | 25,3 puis 26,9 | 150 Mio |
+
+**Avec un vrai long texte** (fenêtre de 262 144, 234 959 tokens lus, 3 codes cachés à retrouver, un essai par réglage) :
+
+| Couches en RAM | Lots de lecture | Codes retrouvés | Attente avant la réponse | Tokens/s |
+|---|---|---|---|---|
+| 38 | 1 024 | 3/3 | 5 min 47 | 26,1 |
+| 40 | 512 | 3/3 | 8 min 44 | 25,0 |
+
+- **Qwen 4 peut utiliser 262 144 tokens sur ce PC**, avec 38 couches en RAM et des lots de 1 024. Avec 34 couches, il ralentit dès 131 072 et ne se charge plus à partir de 172 032.
+- **C'est à la limite du matériel :** il reste entre 64 et 158 Mio sur la carte graphique dans les essais à 262 144 avec 38 couches, et environ 60 Mio de RAM une fois le long texte lu.
+- **La vitesse varie beaucoup, même avec un réglage identique.** La cause n'est pas prouvée. Mettre plus de couches en RAM n'aide pas toujours.
+- **La première réponse après un chargement est plus lente que la deuxième**, dans tous ces essais.
+
 ## Incidents et changements pendant les tests
 
 - **Nuit du 22 au 23/12/2026 :** le correcteur ne reconnaissait pas « RÉPONSE » avec un accent. Il a été corrigé pendant la première série. Les scores ci-dessus sont recalculés avec le correcteur final, sauf pour le code Python, dont la notation n'utilise pas cette ligne.
@@ -406,6 +443,7 @@ Le repère Opus est facultatif. Il demande un compte Claude et consomme son quot
 | `resultats/long.jsonl` | Réponses brutes des longues conversations, avec la réflexion des modèles |
 | `resultats/long_resumes.jsonl` | Résumés écrits par les modèles dans l'essai `resume` |
 | `resultats/sonde.jsonl` | Tailles de fenêtre qui se chargent, avec la mémoire et la vitesse |
+| `resultats/contexte_max.jsonl` | Fenêtre maximale de Qwen 4, moteur 2.90.0 : les 26 essais bruts (`libre` : mémoire libre en Mio, carte graphique puis RAM) |
 | `plab/`, `opus_vide/` | Dossiers de travail vides, nécessaires aux scripts |
 
 ## Auteur et licence

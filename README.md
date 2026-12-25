@@ -112,7 +112,7 @@ Identiques pour les deux modèles Qwen :
 - longues conversations : application LM Studio, 16 000 tokens au plus par réponse, réflexion comprise, tirage non fixé ;
 - essai `resume` : résumé demandé au modèle quand la conversation dépasse environ 49 500 tokens, 12 000 tokens au plus, réflexion comprise.
 
-Une différence : dans LM Studio, la part du modèle placée en RAM change selon le modèle et la fenêtre, pour tenir dans la carte graphique (30 à 34 couches d'experts sur 40 pour Qwen 3.6, 30 à 40 pour Qwen 4). Cela joue surtout sur la vitesse.
+Une différence : dans LM Studio, la part du modèle placée en RAM change selon le modèle et la fenêtre, pour tenir dans la carte graphique (le script demandait 30 à 34 couches d'experts sur 40 pour Qwen 3.6, 30 à 40 pour Qwen 4 ; LM Studio en place en réalité 1 ou 2 de plus, voir « Vitesse et mémoire »). Cela joue surtout sur la vitesse.
 
 ## Notation
 
@@ -325,9 +325,14 @@ Les questions d'une même conversation se ressemblent : l'incertitude réelle es
 
 Ces points jouent sur la vitesse et la mémoire. Ils ne devraient pas changer les scores, mais cela n'a pas été testé.
 
-- **Place libre sur la carte graphique :** avec une fenêtre de 65 536, Qwen 3.6 laissait 1,6 à 1,9 Go libres sur 8, contre 0,4 à 1,0 Go pour Qwen 4. Avec moins de couches d'experts en RAM, Qwen 3.6 aurait donc sans doute pu être un peu plus rapide.
-- **MTP non activé :** avec cette option, le modèle devine plusieurs mots d'avance pour écrire plus vite. Le fichier de Qwen 4 utilisé ici la permet, pas celui de Qwen 3.6. Gain pour Qwen 4 : à compléter.
-- **Lecture par petits lots :** les textes étaient lus par lots de 512 tokens, la valeur par défaut. Des lots plus gros pourraient réduire l'attente sur les longs textes. Gain : à compléter.
+Mesures faites le 25/12/2026, après les tests, avec le moteur seul : 3 questions courtes, puis un texte d'environ 16 400 tokens. Il y a deux passages par réglage, sauf mention contraire.
+
+- **Nombre de couches en RAM (correction) :** pendant les longues conversations, le script demandait une part calculée sur 40 couches. LM Studio la calcule sur un total un peu plus grand et place 1 ou 2 couches de plus en RAM : 31 au lieu de 30 pour Qwen 3.6, 32 au lieu de 30 pour Qwen 4 avec une fenêtre de 65 536. C'est vérifié pour quelques réglages, déduit pour les autres. Les questions difficiles ne sont pas concernées.
+- **Carte graphique trop remplie :** avec moins de 150 Mo libres, Qwen 3.6 passe de 68 à 23 tokens/s (26 couches, fenêtre de 65 536 au lieu de 26 000), et même à 8,5 tokens/s (24 couches, fenêtre de 26 000). Explication probable, non prouvée : Windows déborde dans la mémoire partagée. Mieux vaut garder une marge.
+
+- **Place libre sur la carte graphique :** avec une fenêtre de 65 536, Qwen 3.6 laissait 1,6 à 1,9 Go libres sur 8, contre 0,4 à 1,0 Go pour Qwen 4. Avec moins de couches d'experts en RAM, Qwen 3.6 aurait donc sans doute pu être un peu plus rapide : le moteur seul atteint 67 tokens/s avec 27 couches et des lots de 1 024, contre 52 à 57 au chargement pendant l'étude. Les questions sont différentes, la comparaison est donc approximative.
+- **MTP non activé :** avec cette option, le modèle devine plusieurs mots d'avance pour écrire plus vite. Le fichier de Qwen 4 utilisé ici la permet, pas celui de Qwen 3.6. Gain pour Qwen 4 non démontré : 36,2 tokens/s en devinant 1 token et 33,7 en devinant 2 (un seul passage chacun), contre 32,7 à 35,2 sans l'option (trois passages).
+- **Lecture par petits lots :** les textes étaient lus par lots de 512 tokens, la valeur par défaut. Avec des lots de 1 024, la lecture va environ 1,6 fois plus vite : de 596-617 à 981-989 tokens/s pour Qwen 4 (33 couches), et de 690 à 1 099-1 103 pour Qwen 3.6 (26 couches, fenêtre de 26 000). La vitesse d'écriture ne change presque pas.
 - **Protection de chargement de LM Studio (version 0.4.30+2) :** en mode « high », elle refuse Qwen 4, car elle estime qu'il faut 29,6 Gio avec une fenêtre de 65 536. Pourtant, avec une limite plus haute, le modèle s'est chargé en 18 secondes : 6,2 Gio occupés sur la carte graphique et 1,4 Go de RAM encore libre (mesuré le 22/12/2026). Cause probable, non prouvée : elle compte la grande table du modèle, que le réglage `lazyMode` laisse sur le SSD.
 
 ## Incidents et changements pendant les tests
@@ -336,7 +341,7 @@ Ces points jouent sur la vitesse et la mémoire. Ils ne devraient pas changer le
 - **23/12/2026, 07:44 :** lanceur coupé, puis relancé là où il s'était arrêté. Aucune réponse enregistrée n'a été perdue.
 - **24/12/2026, 00:26 :** le moteur a planté pendant une conversation (Qwen 3.6, 150 000 tokens, message 13). Le script a compté à tort trois erreurs du modèle. Elles ont été retirées, puis les trois questions ont été reposées. `long.py` a été corrigé : après une panne, il recharge le modèle et repose la question. Les questions, les réglages et la notation n'ont pas changé.
 - **24/12/2026, 13:08 :** LM Studio a renvoyé l'erreur « terminated » pendant une conversation (Qwen 4, `milieu`, entre les messages 16 et 17). La cause n'est pas connue. Le script a rechargé le modèle et reposé la question : aucune réponse n'a été perdue.
-- **Chargements refusés :** avec une fenêtre de 200 000 ou 262 144 tokens, Qwen 4 n'a jamais pu se charger avec 30 ou 32 couches d'experts en RAM. Le script a continué avec 38 à 40 couches.
+- **Chargements refusés :** avec une fenêtre de 200 000 ou 262 144 tokens, Qwen 4 n'a jamais pu se charger avec 30 ou 32 couches d'experts demandées en RAM. Le script a continué avec 38 à 40 couches demandées.
 - **Version publiée :** dans `long.py` et `resultats/long.jsonl`, une étiquette d'erreur a été renommée en « réponse fausse », car l'ancienne était trompeuse. C'est la seule différence avec le script utilisé et les réponses enregistrées.
 
 ## Refaire les tests

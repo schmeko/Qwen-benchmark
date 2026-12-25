@@ -321,6 +321,15 @@ Les questions d'une même conversation se ressemblent : l'incertitude réelle es
 - Les temps d'Opus passent par Internet, avec 4 questions à la fois : ils ne sont pas comparables. Il a aussi tourné en même temps que Qwen au début, ce qui a pu ralentir Qwen.
 - Le PC manquait presque toujours de RAM, ce qui peut réduire la vitesse.
 
+## Vitesse et mémoire : points trouvés après les tests
+
+Ces points jouent sur la vitesse et la mémoire. Ils ne devraient pas changer les scores, mais cela n'a pas été testé.
+
+- **Place libre sur la carte graphique :** avec une fenêtre de 65 536, Qwen 3.6 laissait 1,6 à 1,9 Go libres sur 8, contre 0,4 à 1,0 Go pour Qwen 4. Avec moins de couches d'experts en RAM, Qwen 3.6 aurait donc sans doute pu être un peu plus rapide.
+- **MTP non activé :** avec cette option, le modèle devine plusieurs mots d'avance pour écrire plus vite. Le fichier de Qwen 4 utilisé ici la permet, pas celui de Qwen 3.6. Gain pour Qwen 4 : à compléter.
+- **Lecture par petits lots :** les textes étaient lus par lots de 512 tokens, la valeur par défaut. Des lots plus gros pourraient réduire l'attente sur les longs textes. Gain : à compléter.
+- **Protection de chargement de LM Studio (version 0.4.30+2) :** en mode « high », elle refuse Qwen 4, car elle estime qu'il faut 29,6 Gio avec une fenêtre de 65 536. Pourtant, avec une limite plus haute, le modèle s'est chargé en 18 secondes : 6,2 Gio occupés sur la carte graphique et 1,4 Go de RAM encore libre (mesuré le 22/12/2026). Cause probable, non prouvée : elle compte la grande table du modèle, que le réglage `lazyMode` laisse sur le SSD.
+
 ## Incidents et changements pendant les tests
 
 - **Nuit du 22 au 23/12/2026 :** le correcteur ne reconnaissait pas « RÉPONSE » avec un accent. Il a été corrigé pendant la première série. Les scores ci-dessus sont recalculés avec le correcteur final, sauf pour le code Python, dont la notation n'utilise pas cette ligne.
@@ -346,7 +355,7 @@ Les questions d'une même conversation se ressemblent : l'incertitude réelle es
    python ultra.py run 3
    ```
 
-3. Préparer les longues conversations. Dans les réglages de LM Studio, la protection de chargement (« model loading guardrails ») était désactivée pour ces tests, car les modèles sont trop gros pour elle sur ce PC. L'ordinateur peut alors manquer de mémoire : pensez à la réactiver après.
+3. Préparer les longues conversations. Dans les réglages de LM Studio, la protection de chargement (« model loading guardrails ») était désactivée pour ces tests, car elle refuse Qwen 4 sur ce PC (voir « Vitesse et mémoire »). L'ordinateur peut alors manquer de mémoire : pensez à la réactiver après.
 
    ```
    cd lmstudio
